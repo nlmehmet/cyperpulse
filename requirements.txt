@@ -4,7 +4,6 @@ numpy
 scikit-learn
 httpx
 requests
-anthropic
-sqlite3
+google-genai>=1,<2
 python-dotenv
 reportlab

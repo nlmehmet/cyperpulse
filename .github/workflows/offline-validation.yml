@@ -1,0 +1,24 @@
+name: Offline dashboard validation
+on:
+  push:
+    branches: [main, 'fix/engineering-foundation']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      GEMINI_API_KEY: ''
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install and run offline tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cyberpulse"
+          "$RUNNER_TEMP/cyberpulse/bin/python" -m pip install -r requirements.txt
+          "$RUNNER_TEMP/cyberpulse/bin/python" -B -m unittest discover -s tests -v

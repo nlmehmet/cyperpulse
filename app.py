@@ -3,8 +3,8 @@ from dotenv import load_dotenv
 from core.fetcher import get_threats
 from core.eda import clean_threats, get_stats
 from core.ml_engine import train_isolation_forest, predict_anomalies, calculate_risk_score, get_model_metrics
-from ai.chat import ask_ai, generate_report
-import os
+from ai.chat import AIUnavailableError, ask_ai, generate_report
+import pandas as pd
 
 load_dotenv()
 
@@ -12,7 +12,7 @@ app = Flask(__name__)
 
 # Global state
 threat_cache = []
-df_cache = None
+df_cache = pd.DataFrame()
 model_cache = None
 scaler_cache = None
 
@@ -46,17 +46,27 @@ def get_threat_data():
 
 @app.route("/api/chat", methods=["POST"])
 def chat():
-    data = request.get_json()
-    question = data.get("question", "")
-    if not question:
-        return jsonify({"error": "Soru bos"}), 400
-    response = ask_ai(question, threat_cache)
+    data = request.get_json(silent=True)
+    question = data.get("question") if isinstance(data, dict) else None
+    if not isinstance(question, str) or not question.strip() or len(question) > 2000:
+        return jsonify({"error": "Geçerli bir soru girin (en fazla 2000 karakter)."}), 400
+    try:
+        response = ask_ai(question.strip(), threat_cache)
+    except AIUnavailableError:
+        return jsonify({"error": "AI servisi yapılandırılmadı."}), 503
+    except Exception:
+        return jsonify({"error": "AI servisi yanıt veremedi."}), 502
     return jsonify({"response": response})
 
 @app.route("/api/report", methods=["POST"])
 def report():
     metrics = get_model_metrics(df_cache)
-    text = generate_report(threat_cache, metrics)
+    try:
+        text = generate_report(threat_cache, metrics)
+    except AIUnavailableError:
+        return jsonify({"error": "AI servisi yapılandırılmadı."}), 503
+    except Exception:
+        return jsonify({"error": "AI servisi yanıt veremedi."}), 502
     return jsonify({"report": text})
 
 @app.route("/api/refresh")
@@ -65,4 +75,4 @@ def refresh():
     return jsonify({"status": "ok", "total": len(threat_cache)})
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    app.run(host='127.0.0.1', debug=False, port=5000)
