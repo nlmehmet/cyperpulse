@@ -14,7 +14,7 @@ CyberPulse AI, gerçek zamanlı siber tehdit verilerini toplayıp makine öğren
 ## ⚡ Özellikler
 
 - 🔍 **Gerçek Zamanlı Tehdit Tarama** — Feodo Tracker ve URLhaus'dan canlı botnet/malware verisi
-- 🧠 **ML Anomali Tespiti** — Isolation Forest ile bilinmeyen tehditleri otomatik tespit
+- 🧠 **ML Anomali Tespiti** — Isolation Forest ile olağandışı kayıtları işaretleme (tek başına tehdit doğrulaması değildir)
 - 📊 **Risk Skorlama** — Her IP için 0-100 arası dinamik risk skoru
 - 🤖 **AI Asistan** — Gemini 2.0 ile tehditler hakkında doğal dil sorgusu
 - 📄 **Otomatik Rapor** — Tek tıkla profesyonel tehdit raporu üretimi
@@ -49,8 +49,8 @@ AI Analizi (Gemini 2.0)
 
 ```bash
 # Repoyu klonla
-git clone https://github.com/222587050/cyberpulse.git
-cd cyberpulse
+git clone https://github.com/nlmehmet/cyperpulse.git
+cd cyperpulse
 
 # Bağımlılıkları yükle
 pip install -r requirements.txt
@@ -64,7 +64,7 @@ python app.py
 
 Tarayıcıda `http://localhost:5000` adresini aç.
 
-## 📊 Model Metrikleri
+## 📊 Model Yapılandırması
 
 - **Algoritma:** Isolation Forest
 - **Contamination:** %10
@@ -78,3 +78,7 @@ Tarayıcıda `http://localhost:5000` adresini aç.
 ## 👤 Geliştirici
 
 **Mehmet Onal** — Bursa Uludağ Üniversitesi
+
+## Doğrulama sınırları
+
+Contamination oranı bir model ayarıdır; doğruluk, precision veya recall ölçümü değildir. `test.py` canlı veri kullanan bir deneme betiğidir; bağımsız otomatik test paketi değildir. API anahtarlarını Git'e eklemeyin. Üretim güvenliği ve bağımsız model değerlendirmesi henüz bu belgeyle doğrulanmış değildir.
