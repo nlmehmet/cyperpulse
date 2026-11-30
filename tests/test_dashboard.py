@@ -25,6 +25,19 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json["total"], 0)
 
+    def test_incomplete_offline_records(self):
+        from core.eda import clean_threats, get_stats
+        frame = clean_threats([{"ip": "192.0.2.1"},
+                               {"ip": "192.0.2.2", "status": "online"}])
+        self.assertEqual(len(frame), 2)
+        self.assertEqual(frame["threat_type"].tolist(), ["unknown", "unknown"])
+        self.assertEqual(frame["source"].tolist(), ["unknown", "unknown"])
+        self.assertEqual(frame["date_added"].tolist(), ["", ""])
+        self.assertEqual(frame["is_active"].tolist(), [0, 1])
+        self.assertEqual(get_stats(frame)["total"], 2)
+        self.assertEqual(clean_threats([{"status": "online"}]).iloc[0]["ip"], "unknown")
+        self.assertTrue(clean_threats([]).empty)
+
     def test_invalid_chat_payloads(self):
         for payload in (None, [], {}, {"question": 1}, {"question": "  "}, {"question": "x" * 2001}):
             with self.subTest(payload=payload):

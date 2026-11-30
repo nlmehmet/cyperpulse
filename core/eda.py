@@ -11,11 +11,13 @@ def clean_threats(threats: list) -> pd.DataFrame:
     df = pd.DataFrame(threats)
     
     # 1. Eksik değerleri doldur
-    df["ip"] = df["ip"].fillna("unknown")
-    df["threat_type"] = df["threat_type"].fillna("unknown")
-    df["status"] = df["status"].fillna("unknown")
-    df["date_added"] = df["date_added"].fillna("")
-    df["source"] = df["source"].fillna("unknown")
+    defaults = {"ip": "unknown", "threat_type": "unknown", "status": "unknown",
+                "date_added": "", "source": "unknown"}
+    for column, default in defaults.items():
+        if column not in df.columns:
+            df[column] = default
+        else:
+            df[column] = df[column].fillna(default)
 
     # 2. Tekrar eden IP'leri kaldır
     df = df.drop_duplicates(subset=["ip"])
