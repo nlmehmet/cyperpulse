@@ -4,7 +4,19 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+class AIUnavailableError(RuntimeError):
+    pass
+
+
+def get_client():
+    key = os.getenv("GEMINI_API_KEY")
+    if not key:
+        raise AIUnavailableError("GEMINI_API_KEY is not configured")
+    return genai.Client(api_key=key)
+
+
+def get_model():
+    return os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
 
 def ask_ai(question: str, threat_data: list) -> str:
     threat_summary = ""
@@ -23,8 +35,8 @@ Turkce olarak kisa ve net yanit ver.
 Teknik terimleri acikla.
 Aksiyon onerileri sun.
 """
-    response = client.models.generate_content(
-        model="gemini-2.0-flash",
+    response = get_client().models.generate_content(
+        model=get_model(),
         contents=prompt
     )
     return response.text
@@ -57,8 +69,8 @@ Asagidaki formatta Turkce rapor yaz:
 
 Profesyonel ve net ol.
 """
-    response = client.models.generate_content(
-        model="gemini-2.0-flash",
+    response = get_client().models.generate_content(
+        model=get_model(),
         contents=prompt
     )
     return response.text
