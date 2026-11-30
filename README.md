@@ -1,11 +1,15 @@
 # 🛡️ CyberPulse AI
 
-> AI-powered cyber threat intelligence dashboard with ML anomaly detection
+[![Offline dashboard checks](https://github.com/nlmehmet/cyperpulse/actions/workflows/offline-validation.yml/badge.svg?branch=main)](https://github.com/nlmehmet/cyperpulse/actions/workflows/offline-validation.yml)
+
+[Verified development CI](https://github.com/nlmehmet/cyperpulse/actions/runs/46382932861) · Current main status is shown by the badge.
+
+> Educational defensive threat-intelligence dashboard with ML anomaly scoring. Offline validation passed; live feeds and external AI calls remain unverified.
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Flask](https://img.shields.io/badge/Flask-3.0-green)
 ![ML](https://img.shields.io/badge/ML-Isolation%20Forest-orange)
-![AI](https://img.shields.io/badge/AI-Gemini%202.0-red)
+
 
 ## 🎯 Proje Hakkında
 
@@ -70,6 +74,10 @@ Tarayıcıda `http://localhost:5000` adresini aç.
 - **Contamination:** %10
 - **Özellikler:** is_active, is_botnet, is_url_threat, source_score, ip_first_octet
 - **Sliding Window:** Son 1000 kayıt
+
+## Çevrimdışı doğrulama
+
+`python -m unittest discover -s tests -v` — [6 offline checks](https://github.com/nlmehmet/cyperpulse/actions/runs/46382932861) covered incomplete records, invalid requests and unavailable AI. Gemini is optional and configured via environment variables; do not commit credentials.
 
 ## 📸 Ekran Görüntüsü
 
